@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voz das Águas - Monitoramento Hidrológico</title>
+    <!-- Incluindo Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <!-- Ícones Lucide para a interface -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary-color: #03a9f4; /* Azul Água */
+            --secondary-color: #00bcd4; /* Ciano Claro */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Fundo suave */
+        }
+        .card {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .alert-low { background-color: #e0f7fa; color: #00bcd4; border-left: 5px solid #00bcd4; }
+        .alert-medium { background-color: #fffde7; color: #ffeb3b; border-left: 5px solid #ffeb3b; }
+        .alert-high { background-color: #ffebee; color: #f44336; border-left: 5px solid #f44336; }
+        .alert-critical { background-color: #fbebf7; color: #e91e63; border-left: 5px solid #e91e63; font-weight: bold; }
+        .water-gradient {
+            background-image: linear-gradient(to right top, #0093E9, #80D0C7);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header Fixo -->
+    <header class="water-gradient p-4 shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-white flex items-center">
+                <i data-lucide="droplets" class="w-6 h-6 mr-2"></i>
+                Voz das Águas
+            </h1>
+            <button id="menu-button" class="md:hidden text-white p-2 rounded-lg hover:bg-white/20 transition">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Navegação Responsiva (Escondida no Mobile por padrão) -->
+    <nav id="mobile-menu" class="md:hidden bg-white shadow-md p-2 hidden">
+        <a href="#" class="block p-2 text-gray-700 hover:bg-blue-100 rounded-lg"><i data-lucide="gauge" class="w-4 h-4 inline mr-2"></i>Dashboard</a>
+        <a href="#" class="block p-2 text-gray-700 hover:bg-blue-100 rounded-lg"><i data-lucide="cloud-lightning" class="w-4 h-4 inline mr-2"></i>Previsão</a>
+        <a href="#" class="block p-2 text-gray-700 hover:bg-red-100 rounded-lg"><i data-lucide="alert-triangle" class="w-4 h-4 inline mr-2"></i>Mapa de Risco</a>
+        <a href="#" class="block p-2 text-gray-700 hover:bg-blue-100 rounded-lg"><i data-lucide="history" class="w-4 h-4 inline mr-2"></i>Histórico</a>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8">
+
+        <!-- Seção de Alerta Principal -->
+        <section id="main-alert" class="card p-6 mb-8 rounded-xl bg-white border-2 border-green-400">
+            <div class="flex items-center">
+                <i data-lucide="check-circle" class="w-8 h-8 text-green-500 mr-4"></i>
+                <h2 class="text-xl font-semibold text-gray-800">Situação Atual: Normal</h2>
+            </div>
+            <p class="text-gray-600 mt-2">Sem riscos de inundação imediatos na área de monitoramento.</p>
+        </section>
+
+        <!-- Container Principal - Grid de Métricas Chave -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+            <!-- Card 1: Nível do Rio (Dados SNIRH/Hidrologia) -->
+            <div class="card bg-white p-6 rounded-xl border-t-4 border-t-primary-color">
+                <div class="flex justify-between items-start">
+                    <h3 class="text-lg font-medium text-gray-700">Nível do Rio Negro (Manaus)</h3>
+                    <i data-lucide="water" class="w-6 h-6 text-blue-500"></i>
+                </div>
+                <div class="mt-4">
+                    <p class="text-4xl font-extrabold text-gray-900" id="river-level">28.52 <span class="text-xl font-normal text-gray-500">m</span></p>
+                    <p class="mt-1 text-sm flex items-center text-green-600">
+                        <i data-lucide="arrow-up" class="w-4 h-4 mr-1"></i>
+                        +0.05m nas últimas 24h
+                    </p>
+                    <p class="text-sm text-gray-500 mt-2">Cota de Alerta: 29.00 m</p>
+                </div>
+            </div>
+
+            <!-- Card 2: Previsão do Tempo (Dados INMET/HG Brasil) -->
+            <div class="card bg-white p-6 rounded-xl border-t-4 border-t-secondary-color">
+                <div class="flex justify-between items-start">
+                    <h3 class="text-lg font-medium text-gray-700">Previsão (Clima-AM)</h3>
+                    <i data-lucide="cloud-sun" class="w-6 h-6 text-yellow-500"></i>
+                </div>
+                <div class="mt-4">
+                    <p class="text-4xl font-extrabold text-gray-900" id="current-temp">31°C</p>
+                    <p class="mt-1 text-sm text-gray-600">Sol com pancadas de chuva à tarde.</p>
+                    <p class="text-sm text-gray-500 mt-2">Máx: 34°C | Mín: 24°C</p>
+                </div>
+            </div>
+
+            <!-- Card 3: Precipitação Acumulada (Dados INMET/SNIRH) -->
+            <div class="card bg-white p-6 rounded-xl border-t-4 border-t-pink-500">
+                <div class="flex justify-between items-start">
+                    <h3 class="text-lg font-medium text-gray-700">Chuva (7 dias)</h3>
+                    <i data-lucide="cloud-rain" class="w-6 h-6 text-pink-500"></i>
+                </div>
+                <div class="mt-4">
+                    <p class="text-4xl font-extrabold text-gray-900" id="rain-7days">65.8 <span class="text-xl font-normal text-gray-500">mm</span></p>
+                    <p class="mt-1 text-sm text-gray-600">Média histórica: 45.0 mm</p>
+                    <p class="text-sm text-gray-500 mt-2">Alerta de volume acima da média.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Alertas e Notificações (Simula Mapa de Risco PostGIS) -->
+        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+            <i data-lucide="alert-triangle" class="w-5 h-5 mr-2 text-red-500"></i>
+            Alertas de Risco Ativos
+        </h2>
+        <div id="alerts-list" class="space-y-4">
+            <!-- Alertas serão injetados aqui pelo JavaScript -->
+        </div>
+
+        <!-- Previsão Detalhada (Mockup de dados futuros) -->
+        <h2 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center">
+            <i data-lucide="calendar" class="w-5 h-5 mr-2 text-indigo-500"></i>
+            Previsão Hidrológica (Próximos 5 Dias)
+        </h2>
+        <div id="forecast-table" class="bg-white card rounded-xl overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nível Previsto (m)</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Precipitação (mm)</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200" id="forecast-body">
+                    <!-- Previsões serão injetadas aqui -->
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- Footer Simples -->
+    <footer class="bg-gray-800 text-white p-4 mt-8">
+        <div class="max-w-7xl mx-auto text-center text-sm">
+            <p>&copy; 2025 Voz das Águas. Dados fornecidos via INMET, SNIRH e Painel do Clima-AM (Mockup).</p>
+        </div>
+    </footer>
+
+    <script>
+        // Inicializa os ícones Lucide
+        lucide.createIcons();
+
+        // 1. Configuração do Menu Mobile
+        document.getElementById('menu-button').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // 2. Mockup de Dados (Simulando Integração com APIs e Banco de Dados)
+        const mockAlerts = [
+            {
+                id: 1,
+                area: "Bairro da Glória",
+                type: "Alto Risco",
+                message: "Risco de Inundação: Nível do Rio próximo da cota de alerta. Evacuação preventiva recomendada em áreas baixas.",
+                severity: "critical"
+            },
+            {
+                id: 2,
+                area: "Comunidade São Jorge",
+                type: "Atenção Pluvial",
+                message: "Previsão de chuvas fortes nas próximas 48h. Risco de alagamentos localizados em vias principais.",
+                severity: "high"
+            },
+            {
+                id: 3,
+                area: "Centro",
+                type: "Monitoramento",
+                message: "Nível do rio estável. Continue monitorando as atualizações.",
+                severity: "low"
+            }
+        ];
+
+        const mockForecast = [
+            { date: 'Hoje', level: 28.52, rain: 5.2, status: 'Estável' },
+            { date: 'Amanhã', level: 28.55, rain: 12.8, status: 'Subindo Lento' },
+            { date: 'Dom', level: 28.61, rain: 25.0, status: 'Atenção Chuva' },
+            { date: 'Seg', level: 28.60, rain: 3.1, status: 'Estável' },
+            { date: 'Ter', level: 28.65, rain: 0.5, status: 'Subindo' },
+        ];
+
+
+        // 3. Funções de Renderização
+        
+        // Renderiza a lista de alertas
+        function renderAlerts() {
+            const alertsList = document.getElementById('alerts-list');
+            alertsList.innerHTML = ''; // Limpa antes de renderizar
+
+            mockAlerts.forEach(alert => {
+                let iconName = 'alert-triangle';
+                let iconColor = 'text-gray-700';
+                let statusBadge = 'bg-gray-200 text-gray-700';
+
+                switch (alert.severity) {
+                    case 'low':
+                        iconName = 'info';
+                        iconColor = 'text-blue-500';
+                        statusBadge = 'bg-blue-100 text-blue-800';
+                        break;
+                    case 'medium':
+                        iconName = 'zap';
+                        iconColor = 'text-yellow-500';
+                        statusBadge = 'bg-yellow-100 text-yellow-800';
+                        break;
+                    case 'high':
+                        iconName = 'alert-octagon';
+                        iconColor = 'text-orange-500';
+                        statusBadge = 'bg-orange-100 text-orange-800';
+                        break;
+                    case 'critical':
+                        iconName = 'skull';
+                        iconColor = 'text-red-500';
+                        statusBadge = 'bg-red-100 text-red-800';
+                        break;
+                }
+
+                const alertHtml = `
+                    <div class="card p-4 rounded-xl bg-white border-l-4 border-${iconColor.split('-')[1]}-500 flex justify-between items-center shadow-sm">
+                        <div class="flex items-start">
+                            <i data-lucide="${iconName}" class="w-6 h-6 ${iconColor} flex-shrink-0 mt-1 mr-3"></i>
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="font-bold text-gray-800">${alert.area}</h4>
+                                    <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${statusBadge}">${alert.type}</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1">${alert.message}</p>
+                            </div>
+                        </div>
+                        <button class="text-sm text-blue-600 hover:underline flex-shrink-0">Ver no Mapa</button>
+                    </div>
+                `;
+                alertsList.innerHTML += alertHtml;
+            });
+            // Re-renderiza ícones para os novos elementos injetados
+            lucide.createIcons(); 
+        }
+
+        // Renderiza a tabela de previsão
+        function renderForecast() {
+            const forecastBody = document.getElementById('forecast-body');
+            forecastBody.innerHTML = ''; // Limpa antes de renderizar
+
+            mockForecast.forEach(day => {
+                let levelColor = 'text-gray-800';
+                if (day.level >= 28.60) {
+                    levelColor = 'text-orange-600 font-bold';
+                }
+                if (day.level >= 29.00) {
+                    levelColor = 'text-red-600 font-bold';
+                }
+
+                const row = `
+                    <tr class="hover:bg-blue-50/50 transition">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${day.date}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm ${levelColor}">${day.level.toFixed(2)} m</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${day.rain.toFixed(1)} mm</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600">${day.status}</td>
+                    </tr>
+                `;
+                forecastBody.innerHTML += row;
+            });
+        }
+
+        // 4. Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAlerts();
+            renderForecast();
+        });
+
+    </script>
+</body>
+</html>
